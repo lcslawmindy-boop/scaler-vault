@@ -69,7 +69,7 @@ export default function BuildCard({ build, index = 0, isLocked = true, isPreview
                 <span className="font-semibold text-foreground">${build.estimated_build_cost?.toLocaleString()}</span>
               </div>
             )}
-            <Link to={`/build/${build.id}`}>
+            <Link to={`/build/${build.slug || build.id}`}>
               <Button size="sm" variant={isLocked ? "outline" : "default"} className={`gap-1.5 text-xs ${!isLocked ? 'bg-primary text-primary-foreground' : 'border-primary/30 text-primary hover:bg-primary/10'}`}>
                 {isLocked ? 'View Build' : 'Open Build'}
                 <ArrowRight className="w-3 h-3" />

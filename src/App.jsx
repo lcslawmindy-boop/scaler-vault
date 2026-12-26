@@ -19,12 +19,15 @@ import VideoScripts from './pages/VideoScripts';
 import ProductLadder from './pages/ProductLadder';
 import Positioning from './pages/Positioning';
 import InvestorAudit from './pages/InvestorAudit';
-import StripeSuccess from './pages/StripeSuccess';
 import Courses from './pages/Courses';
 import CourseDetail from './pages/CourseDetail';
 import CheckoutSuccess from './pages/CheckoutSuccess';
 import Marketplace from './pages/Marketplace';
 import AdminVault from './pages/AdminVault';
+import ContentStudio from './pages/ContentStudio';
+import MarketingHub from './pages/MarketingHub';
+import Pricing from './pages/Pricing';
+import AdminRoute from './components/admin/AdminRoute';
 
 const AuthenticatedApp = () => {
   const { isLoadingAuth, isLoadingPublicSettings, authError, navigateToLogin } = useAuth();
@@ -57,17 +60,21 @@ const AuthenticatedApp = () => {
         <Route path="/products" element={<Products />} />
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/kits" element={<KitUpsell />} />
-        <Route path="/email-funnel" element={<EmailFunnel />} />
-        <Route path="/video-scripts" element={<VideoScripts />} />
-        <Route path="/product-ladder" element={<ProductLadder />} />
-        <Route path="/positioning" element={<Positioning />} />
-        <Route path="/investor-audit" element={<InvestorAudit />} />
-        <Route path="/success" element={<StripeSuccess />} />
+        <Route path="/pricing" element={<Pricing />} />
         <Route path="/courses" element={<Courses />} />
         <Route path="/courses/:slug" element={<CourseDetail />} />
         <Route path="/marketplace" element={<Marketplace />} />
-        <Route path="/admin-vault" element={<AdminVault />} />
         <Route path="/success" element={<CheckoutSuccess />} />
+        <Route element={<AdminRoute />}>
+          <Route path="/admin-vault" element={<AdminVault />} />
+          <Route path="/admin/content" element={<ContentStudio />} />
+          <Route path="/admin/marketing" element={<MarketingHub />} />
+          <Route path="/email-funnel" element={<EmailFunnel />} />
+          <Route path="/video-scripts" element={<VideoScripts />} />
+          <Route path="/product-ladder" element={<ProductLadder />} />
+          <Route path="/positioning" element={<Positioning />} />
+          <Route path="/investor-audit" element={<InvestorAudit />} />
+        </Route>
       </Route>
       <Route path="*" element={<PageNotFound />} />
     </Routes>

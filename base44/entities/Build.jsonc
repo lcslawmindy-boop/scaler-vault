@@ -18,6 +18,14 @@
       "type": "string",
       "description": "Full build description"
     },
+    "overview": {
+      "type": "string",
+      "description": "Public overview of the build"
+    },
+    "market_context": {
+      "type": "string",
+      "description": "Internal market notes"
+    },
     "category": {
       "type": "string",
       "enum": [
@@ -41,9 +49,75 @@
       "type": "number",
       "description": "Estimated build time in hours"
     },
+    "digital_product_price": {
+      "type": "number",
+      "description": "One-time price of the build plan in USD"
+    },
+    "estimated_build_cost": {
+      "type": "number",
+      "description": "Estimated cost of parts in USD"
+    },
+    "kit_available": {
+      "type": "boolean",
+      "default": false
+    },
+    "kit_price": {
+      "type": "number",
+      "description": "Kit price in USD"
+    },
+    "kit_components": {
+      "type": "string",
+      "description": "What the kit contains"
+    },
+    "tier_required": {
+      "type": "string",
+      "enum": [
+        "free",
+        "starter",
+        "pro",
+        "elite"
+      ],
+      "description": "Lowest membership plan that includes this build"
+    },
+    "steps": {
+      "type": "array",
+      "description": "Assembly steps (paid content)",
+      "items": {
+        "type": "object",
+        "properties": {
+          "step_number": {
+            "type": "number"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          }
+        }
+      },
+      "rls": {
+        "read": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
+    },
+    "bom_summary": {
+      "type": "string",
+      "description": "Parts list (paid content)",
+      "rls": {
+        "read": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
+    },
     "components": {
       "type": "array",
-      "description": "BOM list",
+      "description": "BOM list (paid content)",
       "items": {
         "type": "object",
         "properties": {
@@ -57,15 +131,40 @@
             "type": "number"
           }
         }
+      },
+      "rls": {
+        "read": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
       }
     },
     "schematics_url": {
       "type": "string",
-      "description": "URL to schematic files"
+      "description": "URL to schematic files (paid content)",
+      "rls": {
+        "read": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
     },
     "code_url": {
       "type": "string",
-      "description": "GitHub or code repository URL"
+      "description": "Code repository URL (paid content)",
+      "rls": {
+        "read": {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      }
+    },
+    "video_url": {
+      "type": "string",
+      "description": "Video URL"
     },
     "image_url": {
       "type": "string",
@@ -79,6 +178,21 @@
     "is_published": {
       "type": "boolean",
       "default": false
+    },
+    "review_status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "approved",
+        "rejected"
+      ],
+      "enumColors": [
+        "yellow",
+        "green",
+        "red"
+      ],
+      "default": "pending",
+      "description": "Admin approval; only approved builds are visible to customers"
     },
     "access_level": {
       "type": "string",
@@ -95,5 +209,41 @@
   "required": [
     "title",
     "category"
-  ]
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "$and": [
+            {
+              "data.is_published": true
+            },
+            {
+              "data.review_status": "approved"
+            }
+          ]
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
 }

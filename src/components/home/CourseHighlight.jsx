@@ -5,11 +5,13 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { BookOpen, Lock, ArrowRight, Layers, Zap } from 'lucide-react';
-import { COURSES, CATEGORY_COLORS, CATEGORY_LABELS } from '@/lib/courseData';
-
-const FEATURED = COURSES.slice(0, 6);
+import { CATEGORY_COLORS, CATEGORY_LABELS } from '@/lib/courseData';
+import { useCourses } from '@/hooks/useCatalog';
 
 export default function CourseHighlight() {
+  const { data: courses = [] } = useCourses();
+  if (!courses.length) return null;
+
   return (
     <section className="relative py-24 overflow-hidden">
       <div className="absolute inset-0 bg-gradient-to-b from-transparent via-accent/[0.03] to-transparent" />
@@ -25,7 +27,7 @@ export default function CourseHighlight() {
               <BookOpen className="w-3 h-3 mr-1.5" />
               Advanced Research Library
             </Badge>
-            <h2 className="text-3xl sm:text-4xl font-black mb-3">26 Deep-Dive Courses</h2>
+            <h2 className="text-3xl sm:text-4xl font-black mb-3">Deep-Dive Courses</h2>
             <p className="text-muted-foreground max-w-lg">
               From electromagnetic theory to plasma physics — research-grade courses written for engineers who prototype.
             </p>
@@ -38,7 +40,7 @@ export default function CourseHighlight() {
         </motion.div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {FEATURED.map((course, i) => (
+          {courses.slice(0, 6).map((course, i) => (
             <motion.div
               key={course.slug}
               initial={{ opacity: 0, y: 20 }}
@@ -81,11 +83,10 @@ export default function CourseHighlight() {
           <Link to="/courses">
             <Button className="bg-primary text-primary-foreground hover:bg-primary/90 glow-cyan font-bold h-12 px-8 gap-2 group">
               <BookOpen className="w-4 h-4" />
-              Browse All 26 Courses
+              Browse All Courses
               <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
             </Button>
           </Link>
-          <p className="text-sm text-muted-foreground">or get them all for <strong className="text-accent">$1,497 bundle</strong></p>
         </motion.div>
       </div>
     </section>

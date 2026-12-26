@@ -3,8 +3,9 @@ import { Link, useLocation } from 'react-router-dom';
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Menu, Zap, X, Lock } from 'lucide-react';
+import { useAuth } from '@/lib/AuthContext';
 
-const navLinks = [
+const baseLinks = [
   { label: 'Courses', path: '/courses' },
   { label: 'Builds', path: '/vault' },
   { label: 'Pricing', path: '/pricing' },
@@ -13,6 +14,8 @@ const navLinks = [
 
 export default function Navbar() {
   const location = useLocation();
+  const { user } = useAuth();
+  const navLinks = user?.role === 'admin' ? [...baseLinks, { label: 'Admin', path: '/admin-vault' }] : baseLinks;
   const [open, setOpen] = useState(false);
 
   return (

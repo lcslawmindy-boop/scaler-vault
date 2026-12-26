@@ -11,7 +11,7 @@ import {
   ShoppingCart, ArrowRight, Zap, Clock,
   TrendingUp, Lock, ChevronRight, BarChart3, BookOpen, Layers
 } from 'lucide-react';
-import { COURSES } from '@/lib/courseData';
+import { useCourses } from '@/hooks/useCatalog';
 
 function StatCard({ icon: Icon, label, value, color }) {
   return (
@@ -71,8 +71,10 @@ export default function Dashboard() {
     enabled: !!user?.email,
   });
 
-  const enrolledCourseIds = enrollments.map(e => e.course_id);
-  const enrolledCourses = COURSES.filter(c => enrolledCourseIds.includes(c.slug));
+  const { data: courses = [] } = useCourses();
+  const owned = purchases.filter(p => p.status === 'completed');
+  const ownsAll = owned.some(p => p.item_type === 'bundle' || (p.item_type === 'plan' && p.tier !== 'starter'));
+  const enrolledCourses = courses.filter(c => ownsAll || owned.some(p => p.item_type === 'course' && p.item_id === c.id));
   const totalSpend = purchases.reduce((acc, p) => acc + (p.amount || 0), 0);
 
   if (loading) {
@@ -161,7 +163,7 @@ export default function Dashboard() {
                       <span className="text-xs text-muted-foreground flex items-center gap-1">
                         <Layers className="w-3 h-3" />{c.modules?.length} modules
                       </span>
-                      {enrollments.find(e => e.course_id === c.slug)?.completed && (
+                      {enrollments.find(e => e.course_id === c.id)?.completed && (
                         <Badge className="bg-chart-3/15 text-chart-3 border-chart-3/25 text-[10px]">Completed</Badge>
                       )}
                     </div>

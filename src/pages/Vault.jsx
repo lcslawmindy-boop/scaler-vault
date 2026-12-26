@@ -1,6 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { useQuery } from '@tanstack/react-query';
-import { base44 } from '@/api/base44Client';
+import { useBuilds } from '@/hooks/useCatalog';
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -19,10 +18,7 @@ export default function Vault() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
 
-  const { data: builds = [], isLoading } = useQuery({
-    queryKey: ['published-builds'],
-    queryFn: () => base44.entities.Build.filter({ is_published: true }, '-release_date', 100),
-  });
+  const { data: builds = [], isLoading } = useBuilds();
 
   const filteredBuilds = useMemo(() => {
     return builds.filter(build => {
@@ -42,7 +38,7 @@ export default function Vault() {
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
             <h1 className="text-3xl sm:text-4xl font-bold mb-2">Build Vault</h1>
             <p className="text-muted-foreground max-w-xl">
-              {builds.length}+ complete build systems with schematics, BOMs, and execution frameworks.
+              Build plans with parts lists, assembly steps and full guides.
             </p>
           </motion.div>
         </div>

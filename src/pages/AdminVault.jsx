@@ -1,87 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import { motion } from 'framer-motion';
-import { base44 } from '@/api/base44Client';
-import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import {
-  FileText, Download, Lock, Shield, DollarSign,
-  BookOpen, Wrench, Users, TrendingUp, ExternalLink,
-  ChevronRight, Package, AlertTriangle
-} from 'lucide-react';
-
-const MASTER_DOCS = [
-  {
-    id: 'sourcing_report',
-    title: 'Material Sourcing Report',
-    description: '304 line items · $34,054 total est. cost · 10% commission structure ($3,405)',
-    category: 'Operations',
-    url: 'https://media.base44.com/files/public/69eb0be738ac197e4e602e57/53342dade_ZenithApex_MaterialSourcing_2026-04-26-Copy.pdf',
-    badge: 'Commission Ready',
-    badgeColor: 'bg-chart-3/20 text-chart-3 border-chart-3/30',
-    icon: Package,
-  },
-  {
-    id: 'acquisition_letter',
-    title: 'Master Acquisition Letter',
-    description: 'Platform FMV: $3.9M–$11.5M · Exclusive acquisition terms $6.5M–$18M · Personalize before sending',
-    category: 'Business Dev',
-    url: 'https://media.base44.com/files/public/69eb0be738ac197e4e602e57/bb91a6cd3_zenith-apex-acquisition-letter1.pdf',
-    badge: 'High Value',
-    badgeColor: 'bg-chart-4/20 text-chart-4 border-chart-4/30',
-    icon: TrendingUp,
-  },
-  {
-    id: 'build_library',
-    title: 'Build Video Library — 17 Guides',
-    description: '44 pages · 17 invention build guides · 10 steps each with materials, safety & checkpoints',
-    category: 'Content',
-    url: 'https://media.base44.com/files/public/69eb0be738ac197e4e602e57/f834efc84_zenith-apex-build-video-library3-Copy.pdf',
-    badge: 'Core Asset',
-    badgeColor: 'bg-primary/20 text-primary border-primary/30',
-    icon: Wrench,
-  },
-  {
-    id: 'course_catalog',
-    title: 'Course Catalog — 26 Courses',
-    description: 'Scalar EM · IP Strategy · Bioelectromagnetics · Advanced Physics · $147–$397 per course',
-    category: 'Education',
-    url: 'https://media.base44.com/files/public/69eb0be738ac197e4e602e57/3207910ec_zenith-apex-course-catalog1.pdf',
-    badge: '26 Courses',
-    badgeColor: 'bg-accent/20 text-accent border-accent/30',
-    icon: BookOpen,
-  },
-  {
-    id: 'invention_plans',
-    title: 'Invention Build Plans',
-    description: 'MEG Replica · Complete BOM · Step-by-step assembly · Theory primers',
-    category: 'Engineering',
-    url: 'https://media.base44.com/files/public/69eb0be738ac197e4e602e57/dc6972f16_zenith-apex-invention-plans.pdf',
-    badge: 'IP Asset',
-    badgeColor: 'bg-chart-2/20 text-chart-2 border-chart-2/30',
-    icon: FileText,
-  },
-  {
-    id: 'master_letter',
-    title: 'Platform Master Letter',
-    description: 'Consolidated acquisition + licensing overview · NDA required · Confidential disclosures',
-    category: 'Legal',
-    url: 'https://media.base44.com/files/public/69eb0be738ac197e4e602e57/f68324896_zenith-apex-master-letter.pdf',
-    badge: 'Confidential',
-    badgeColor: 'bg-destructive/20 text-destructive border-destructive/30',
-    icon: Shield,
-  },
-  {
-    id: 'nda',
-    title: 'NDA — Mutual Confidentiality Agreement',
-    description: 'Governing proprietary research, IP & trade secrets · $2.5M liquidated damages per incident',
-    category: 'Legal',
-    url: 'https://media.base44.com/files/public/69eb0be738ac197e4e602e57/d99603caa_zenith-apex-nda1.pdf',
-    badge: 'Attorney Reviewed',
-    badgeColor: 'bg-muted text-muted-foreground border-border',
-    icon: Lock,
-  },
-];
+import { FileText, Shield, DollarSign, Users, TrendingUp, ChevronRight } from 'lucide-react';
+import MasterDocuments from '@/components/admin/MasterDocuments';
 
 const PLATFORM_STATS = [
   { label: 'Platform FMV (conservative)', value: '$3.9M – $11.5M' },
@@ -93,38 +15,6 @@ const PLATFORM_STATS = [
 ];
 
 export default function AdminVault() {
-  const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    base44.auth.me().then(u => {
-      setUser(u);
-      setLoading(false);
-    }).catch(() => setLoading(false));
-  }, []);
-
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="w-8 h-8 border-4 border-primary/30 border-t-primary rounded-full animate-spin" />
-      </div>
-    );
-  }
-
-  if (!user || user.role !== 'admin') {
-    return (
-      <div className="flex flex-col items-center justify-center min-h-screen gap-4 p-6 text-center">
-        <div className="w-16 h-16 rounded-2xl bg-destructive/20 flex items-center justify-center">
-          <AlertTriangle className="w-8 h-8 text-destructive" />
-        </div>
-        <h1 className="text-2xl font-bold">Admin Access Required</h1>
-        <p className="text-muted-foreground max-w-md">
-          This vault is restricted to admin users only. Contact your administrator for access.
-        </p>
-      </div>
-    );
-  }
-
   return (
     <div className="min-h-screen">
       {/* Header */}
@@ -173,47 +63,7 @@ export default function AdminVault() {
             <FileText className="w-5 h-5 text-primary" />
             Master Documents
           </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {MASTER_DOCS.map((doc, i) => {
-              const Icon = doc.icon;
-              return (
-                <motion.div
-                  key={doc.id}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.1 + i * 0.05 }}
-                >
-                  <Card className="border-border/50 bg-card hover:border-primary/30 transition-all duration-300 hover:glow-cyan h-full">
-                    <CardContent className="p-5">
-                      <div className="flex items-start gap-4">
-                        <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center flex-shrink-0">
-                          <Icon className="w-5 h-5 text-primary" />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-start justify-between gap-2 mb-1">
-                            <h3 className="font-semibold text-sm leading-tight">{doc.title}</h3>
-                            <Badge className={`text-xs flex-shrink-0 ${doc.badgeColor}`}>
-                              {doc.badge}
-                            </Badge>
-                          </div>
-                          <p className="text-xs text-muted-foreground mb-3 leading-relaxed">{doc.description}</p>
-                          <div className="flex items-center justify-between">
-                            <Badge variant="outline" className="text-xs">{doc.category}</Badge>
-                            <a href={doc.url} target="_blank" rel="noopener noreferrer">
-                              <Button size="sm" variant="outline" className="gap-1.5 text-xs border-primary/30 text-primary hover:bg-primary/10">
-                                <Download className="w-3 h-3" />
-                                Download PDF
-                              </Button>
-                            </a>
-                          </div>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                </motion.div>
-              );
-            })}
-          </div>
+          <MasterDocuments />
         </motion.div>
 
         {/* Acquisition Funnel */}
@@ -256,7 +106,7 @@ export default function AdminVault() {
               },
               {
                 tier: 'Memberships',
-                range: '$49 – $149/mo',
+                range: '$49 – $299/mo',
                 note: 'Starter / Pro / Elite',
                 items: ['Build access', 'Course library', 'BOMs + code', 'Priority updates'],
                 color: 'border-primary/30 bg-primary/5',
@@ -310,16 +160,6 @@ export default function AdminVault() {
                 Commissions via ACH direct deposit to Zenith Apex Research Portfolio.
               </p>
             </div>
-            <a
-              href="https://media.base44.com/files/public/69eb0be738ac197e4e602e57/53342dade_ZenithApex_MaterialSourcing_2026-04-26-Copy.pdf"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <Button className="bg-primary text-primary-foreground hover:bg-primary/90 gap-2 whitespace-nowrap">
-                <ExternalLink className="w-4 h-4" />
-                View Full Sourcing Report
-              </Button>
-            </a>
           </div>
         </motion.div>
 

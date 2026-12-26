@@ -66,21 +66,6 @@ const OBJECTIONS = [
   },
 ];
 
-// ─── Urgency Counter ──────────────────────────────────────────────────────────
-function useViewerCount() {
-  const [count, setCount] = useState(null);
-  useEffect(() => {
-    // Simulated live viewer count (replace with real analytics if available)
-    const base = 12 + Math.floor(Math.random() * 8);
-    setCount(base);
-    const interval = setInterval(() => {
-      setCount(c => c + (Math.random() > 0.5 ? 1 : -1) * (Math.random() > 0.7 ? 1 : 0));
-    }, 4000);
-    return () => clearInterval(interval);
-  }, []);
-  return count;
-}
-
 function ObjectionAccordion() {
   const [open, setOpen] = useState(null);
   return (
@@ -116,8 +101,6 @@ function ObjectionAccordion() {
 }
 
 export default function PaywallModal({ open, onOpenChange }) {
-  const viewers = useViewerCount();
-
   // Pick a headline variant deterministically per session
   const variantIndex = React.useMemo(() => {
     const stored = sessionStorage.getItem('paywall_variant');
@@ -139,16 +122,6 @@ export default function PaywallModal({ open, onOpenChange }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg bg-card border-border/50 p-0 overflow-hidden max-h-[90vh] overflow-y-auto">
-
-        {/* ── Top urgency bar ── */}
-        {viewers && (
-          <div className="flex items-center justify-center gap-2 px-4 py-2 bg-primary/10 border-b border-primary/20">
-            <div className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
-            <span className="text-xs font-medium text-primary">
-              {viewers} engineers learning this system right now
-            </span>
-          </div>
-        )}
 
         {/* ── Hero ── */}
         <div className="relative p-6 pb-4 bg-gradient-to-br from-primary/10 via-accent/5 to-transparent">

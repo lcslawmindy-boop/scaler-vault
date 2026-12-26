@@ -1,0 +1,70 @@
+{
+  "name": "ContentLesson",
+  "type": "object",
+  "properties": {
+    "content_type": {
+      "type": "string",
+      "enum": [
+        "course",
+        "build"
+      ],
+      "description": "What this text belongs to"
+    },
+    "content_id": {
+      "type": "string",
+      "description": "Course or build ID"
+    },
+    "number": {
+      "type": "number",
+      "description": "Module number (1 for a build guide)"
+    },
+    "title": {
+      "type": "string"
+    },
+    "body": {
+      "type": "string",
+      "description": "Lesson text in markdown"
+    },
+    "is_preview": {
+      "type": "boolean",
+      "default": false,
+      "description": "Free for everyone to read"
+    },
+    "claim_flags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Claims an admin should check before approving"
+    }
+  },
+  "required": [
+    "content_type",
+    "content_id",
+    "number",
+    "title",
+    "body"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

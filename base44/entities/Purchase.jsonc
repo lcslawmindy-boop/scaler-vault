@@ -6,6 +6,29 @@
       "type": "string",
       "description": "Purchaser email"
     },
+    "item_type": {
+      "type": "string",
+      "enum": [
+        "course",
+        "build",
+        "bundle",
+        "plan"
+      ],
+      "description": "What was bought"
+    },
+    "item_id": {
+      "type": "string",
+      "description": "Course or build ID"
+    },
+    "tier": {
+      "type": "string",
+      "enum": [
+        "starter",
+        "pro",
+        "elite"
+      ],
+      "description": "Membership plan, when item_type is plan"
+    },
     "build_id": {
       "type": "string",
       "description": "ID of the purchased build"
@@ -23,6 +46,10 @@
       "type": "number",
       "description": "Amount paid"
     },
+    "provider_ref": {
+      "type": "string",
+      "description": "Payment provider reference"
+    },
     "status": {
       "type": "string",
       "enum": [
@@ -30,12 +57,46 @@
         "completed",
         "refunded"
       ],
-      "default": "completed"
+      "enumColors": [
+        "yellow",
+        "green",
+        "gray"
+      ],
+      "default": "pending"
     }
   },
   "required": [
     "user_email",
     "purchase_type",
     "amount"
-  ]
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.user_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
 }

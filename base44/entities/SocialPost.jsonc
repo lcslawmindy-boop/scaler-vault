@@ -1,0 +1,101 @@
+{
+  "name": "SocialPost",
+  "type": "object",
+  "properties": {
+    "platform": {
+      "type": "string",
+      "enum": [
+        "linkedin",
+        "instagram",
+        "tiktok",
+        "facebook",
+        "x",
+        "youtube"
+      ],
+      "enumColors": [
+        "blue",
+        "pink",
+        "gray",
+        "blue",
+        "gray",
+        "red"
+      ]
+    },
+    "campaign": {
+      "type": "string",
+      "description": "Campaign or product this post promotes"
+    },
+    "caption": {
+      "type": "string",
+      "description": "Post text including hashtags"
+    },
+    "video_script": {
+      "type": "string",
+      "description": "Script for video platforms"
+    },
+    "image_url": {
+      "type": "string"
+    },
+    "scheduled_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When to publish (UTC)"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "draft",
+        "approved",
+        "publishing",
+        "published",
+        "failed"
+      ],
+      "enumColors": [
+        "gray",
+        "blue",
+        "yellow",
+        "green",
+        "red"
+      ],
+      "default": "draft"
+    },
+    "published_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "external_id": {
+      "type": "string",
+      "description": "Post ID on the platform"
+    },
+    "error": {
+      "type": "string",
+      "description": "Why publishing failed"
+    }
+  },
+  "required": [
+    "platform",
+    "caption"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

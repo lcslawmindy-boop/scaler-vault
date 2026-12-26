@@ -44,7 +44,7 @@
     },
     "modules": {
       "type": "array",
-      "description": "Course modules",
+      "description": "Public course outline; lesson text lives in ContentLesson",
       "items": {
         "type": "object",
         "properties": {
@@ -73,7 +73,7 @@
     },
     "instructor": {
       "type": "string",
-      "description": "Instructor name"
+      "description": "Source author the course is based on"
     },
     "level": {
       "type": "string",
@@ -86,7 +86,26 @@
     },
     "is_published": {
       "type": "boolean",
-      "default": true
+      "default": false
+    },
+    "review_status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "approved",
+        "rejected"
+      ],
+      "enumColors": [
+        "yellow",
+        "green",
+        "red"
+      ],
+      "default": "pending",
+      "description": "Admin approval; only approved courses are visible to customers"
+    },
+    "tier_required": {
+      "type": "string",
+      "description": "How the course is sold"
     },
     "access_level": {
       "type": "string",
@@ -109,5 +128,41 @@
     "title",
     "price",
     "short_description"
-  ]
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "$and": [
+            {
+              "data.is_published": true
+            },
+            {
+              "data.review_status": "approved"
+            }
+          ]
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
 }

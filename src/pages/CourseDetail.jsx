@@ -8,7 +8,10 @@ import {
   ArrowLeft, Lock, CheckCircle2, BookOpen, Clock, Layers,
   ChevronDown, ChevronUp, Play, Download, ShoppingCart, Zap, ArrowRight
 } from 'lucide-react';
-import { COURSES, CATEGORY_LABELS, CATEGORY_COLORS } from '@/lib/courseData';
+import { CATEGORY_LABELS, CATEGORY_COLORS } from '@/lib/courseData';
+import { useCourses, usePremiumContent } from '@/hooks/useCatalog';
+import { useCheckout } from '@/hooks/useCheckout';
+import Markdown from '@/components/shared/Markdown';
 import PaywallModal from '@/components/shared/PaywallModal';
 import { base44 } from '@/api/base44Client';
 
@@ -18,13 +21,14 @@ const levelColors = {
   expert: 'bg-accent/15 text-accent border-accent/25',
 };
 
-function ModuleRow({ module, index, isFree }) {
+function ModuleRow({ module, lesson, onLocked }) {
   const [open, setOpen] = useState(false);
+  const isFree = !!lesson?.body;
   return (
     <div className={`border rounded-xl overflow-hidden transition-all ${isFree ? 'border-primary/20 bg-primary/5' : 'border-border/40 bg-card'}`}>
       <button
-        onClick={() => isFree && setOpen(o => !o)}
-        className={`w-full flex items-center gap-3 px-4 py-3.5 text-left ${isFree ? 'cursor-pointer hover:bg-primary/8' : 'cursor-default'} transition-colors`}
+        onClick={() => (isFree ? setOpen(o => !o) : onLocked())}
+        className="w-full flex items-center gap-3 px-4 py-3.5 text-left hover:bg-primary/5 transition-colors"
       >
         <div className={`w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0 text-xs font-bold
           ${isFree ? 'bg-primary/20 text-primary' : 'bg-secondary text-muted-foreground'}`}>
@@ -51,11 +55,8 @@ function ModuleRow({ module, index, isFree }) {
           className="overflow-hidden"
         >
           <div className="px-4 pb-4 pt-1 border-t border-primary/15">
-            <p className="text-sm text-foreground/80 leading-relaxed mb-3">{module.description}</p>
-            <div className="flex items-center gap-2">
-              <Badge className="bg-primary/10 text-primary border-primary/20 text-xs">Free Preview</Badge>
-              <span className="text-xs text-muted-foreground">Full video + notes available to members</span>
-            </div>
+            {lesson.is_preview && <Badge className="bg-primary/10 text-primary border-primary/20 text-xs my-3">Free Preview</Badge>}
+            <Markdown>{lesson.body}</Markdown>
           </div>
         </motion.div>
       )}
@@ -67,12 +68,23 @@ export default function CourseDetail() {
   const { slug } = useParams();
   const [paywallOpen, setPaywallOpen] = useState(false);
 
-  const course = COURSES.find(c => c.slug === slug || c.id === slug);
+  const { data: courses = [], isLoading } = useCourses();
+  const course = courses.find(c => c.slug === slug || c.id === slug);
+  const { data: content } = usePremiumContent('course', course?.id);
+  const checkout = useCheckout();
 
   const handleLockedClick = () => {
     setPaywallOpen(true);
     base44.analytics.track({ eventName: 'course_paywall_view', properties: { course_slug: slug } });
   };
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="w-8 h-8 border-4 border-primary/30 border-t-primary rounded-full animate-spin" />
+      </div>
+    );
+  }
 
   if (!course) {
     return (
@@ -84,8 +96,6 @@ export default function CourseDetail() {
   }
 
   const totalMins = course.modules?.reduce((a, m) => a + (m.duration_mins || 0), 0) || 0;
-  const freeModule = course.modules?.find(m => m.is_free_preview);
-  const lockedModules = course.modules?.filter(m => !m.is_free_preview) || [];
 
   return (
     <div className="min-h-screen">
@@ -119,8 +129,8 @@ export default function CourseDetail() {
               <div className="flex flex-wrap gap-5 mt-5">
                 {[
                   { icon: Layers, value: `${course.modules?.length || course.module_count} modules` },
-                  { icon: Clock, value: `${Math.floor(totalMins / 60)}h ${totalMins % 60}m total` },
-                  { icon: BookOpen, value: course.instructor },
+                  ...(totalMins ? [{ icon: Clock, value: `${Math.floor(totalMins / 60)}h ${totalMins % 60}m total` }] : []),
+                  ...(course.instructor ? [{ icon: BookOpen, value: `Source: ${course.instructor}` }] : []),
                 ].map((s, i) => (
                   <div key={i} className="flex items-center gap-1.5 text-sm text-muted-foreground">
                     <s.icon className="w-4 h-4" />
@@ -157,42 +167,14 @@ export default function CourseDetail() {
                 Module Breakdown
               </h2>
               <div className="space-y-2.5">
-                {/* Free preview module */}
-                {freeModule && <ModuleRow module={freeModule} index={0} isFree={true} />}
-
-                {/* Locked modules */}
-                {lockedModules.length > 0 && (
-                  <div className="relative">
-                    <div className="space-y-2.5">
-                      {lockedModules.slice(0, 3).map((module, i) => (
-                        <ModuleRow key={module.number} module={module} index={i + 1} isFree={false} />
-                      ))}
-                    </div>
-
-                    {lockedModules.length > 3 && (
-                      <div
-                        onClick={handleLockedClick}
-                        className="relative cursor-pointer group mt-2.5"
-                      >
-                        <div className="space-y-2.5 blur-sm opacity-40 pointer-events-none">
-                          {lockedModules.slice(3).map((module, i) => (
-                            <ModuleRow key={module.number} module={module} index={i + 4} isFree={false} />
-                          ))}
-                        </div>
-                        <div className="absolute inset-0 flex items-center justify-center">
-                          <div className="flex flex-col items-center gap-3 px-8 py-5 rounded-2xl bg-card/90 border border-primary/30 glow-cyan text-center">
-                            <Lock className="w-6 h-6 text-primary" />
-                            <div>
-                              <p className="font-bold text-sm">Full modules available to members</p>
-                              <p className="text-xs text-muted-foreground mt-0.5">{lockedModules.length - 3} more modules inside</p>
-                            </div>
-                            <Badge className="bg-primary/20 text-primary border-primary/30 text-xs">Unlock Course</Badge>
-                          </div>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                )}
+                {course.modules?.map(module => (
+                  <ModuleRow
+                    key={module.number}
+                    module={module}
+                    lesson={content?.lessons.find(l => l.number === module.number)}
+                    onLocked={handleLockedClick}
+                  />
+                ))}
               </div>
             </section>
           </div>
@@ -206,18 +188,22 @@ export default function CourseDetail() {
               </div>
 
               <div className="space-y-2.5 mb-5">
-                <Button
-                  onClick={handleLockedClick}
-                  className="w-full bg-primary text-primary-foreground hover:bg-primary/90 glow-cyan font-bold h-12 gap-2 group"
-                >
-                  <ShoppingCart className="w-4 h-4" />
-                  Unlock Full Course
-                  <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
-                </Button>
+                {content?.access ? (
+                  <p className="text-sm text-center text-primary font-medium">You have full access</p>
+                ) : (
+                  <Button
+                    onClick={() => checkout({ item_type: 'course', item_id: course.id })}
+                    className="w-full bg-primary text-primary-foreground hover:bg-primary/90 glow-cyan font-bold h-12 gap-2 group"
+                  >
+                    <ShoppingCart className="w-4 h-4" />
+                    Buy this course
+                    <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+                  </Button>
+                )}
                 <Link to="/pricing">
                   <Button variant="outline" className="w-full border-border/50 hover:border-primary/30 h-10 text-sm gap-2">
                     <Zap className="w-4 h-4" />
-                    Or get all 26 — $1,497
+                    Or get every course with Pro
                   </Button>
                 </Link>
               </div>
@@ -226,10 +212,8 @@ export default function CourseDetail() {
                 <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-3">This course includes</p>
                 {[
                   { icon: Layers, text: `${course.modules?.length || course.module_count} in-depth modules` },
-                  { icon: Clock, text: `${Math.floor(totalMins / 60)}h ${totalMins % 60}m of content` },
-                  { icon: Download, text: 'Downloadable reference sheets' },
+                  { icon: BookOpen, text: 'Exercises and a quiz in each module' },
                   { icon: CheckCircle2, text: 'Lifetime access + updates' },
-                  { icon: Play, text: 'Video walkthroughs (members)' },
                 ].map((item, i) => (
                   <div key={i} className="flex items-center gap-2.5">
                     <item.icon className="w-3.5 h-3.5 text-primary flex-shrink-0" />
@@ -243,7 +227,7 @@ export default function CourseDetail() {
             <Card className="p-5 border-border/50 bg-card">
               <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-3">More in Library</p>
               <div className="space-y-3">
-                {COURSES.filter(c => c.category === course.category && c.slug !== course.slug).slice(0, 3).map(c => (
+                {courses.filter(c => c.category === course.category && c.slug !== course.slug).slice(0, 3).map(c => (
                   <Link key={c.slug} to={`/courses/${c.slug}`} className="flex items-start gap-2 group">
                     <div className="w-6 h-6 rounded-md bg-primary/10 flex items-center justify-center flex-shrink-0 mt-0.5">
                       <BookOpen className="w-3 h-3 text-primary" />
@@ -257,7 +241,7 @@ export default function CourseDetail() {
               </div>
               <Link to="/courses" className="mt-4 block">
                 <Button variant="ghost" size="sm" className="w-full text-xs text-primary hover:bg-primary/10 gap-1">
-                  View all 26 courses <ArrowRight className="w-3 h-3" />
+                  View all courses <ArrowRight className="w-3 h-3" />
                 </Button>
               </Link>
             </Card>
